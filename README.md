@@ -8,57 +8,60 @@ of the Android app's build; it is deployed on its own.
 - `index.html` — the download/landing page. Paper theme, motion graphics, an
   English/Persian switch, the donate section (TON wallet + support page), and
   the owner panel.
-- `worker/worker.js` — a Cloudflare Worker that counts countries and holds the
-  per-country allow/block flag the owner panel edits.
+- `worker/worker.js` — the Cloudflare Worker that counts countries, holds the
+  per-country allow/block flag, and stores crash reports.
+- `worker/wrangler.toml` — the Worker's config (account id + KV binding).
 
-## Publish the page on GitHub Pages
+## Live addresses
 
-1. Create a repository for the page (this one can be **public** — it holds no
-   app code).
-2. Put `index.html` (and this `README.md`, and a `.nojekyll` file) at the root.
-3. Push, then in **Settings → Pages** choose **Deploy from a branch → main /
-   (root)**.
-4. Open the address GitHub gives you.
+- Page:  https://studiospike.github.io/spivpn-site/
+- API:   https://spivpn-owner.ciomid1097.workers.dev
+- APK:   https://github.com/studiospike/spivpn-site/releases/latest/download/spivpn.apk
 
-The app's own source stays in a **separate, private** repository (or is not
-published at all), so nobody gets the code from the page.
+The owner token is **not** in this repo. It lives in `worker/.owner-token.txt`
+locally (git-ignored) and as the `OWNER_TOKEN` secret on the Worker. To read the
+panel, open the page, paste the token into the owner panel and press Unlock.
 
-### Point the page at your APK
+## Publishing the page
 
-In `index.html`, set `APK_URL` to your release asset, for example:
+The page repo is public; the app's source lives in a **separate private** repo
+(`studiospike/spivpn`). Pages is set to deploy from `main` / root.
 
-```js
-const APK_URL = "https://github.com/<you>/<repo>/releases/latest/download/spivpn.apk";
+To update: edit `index.html`, commit, push. GitHub rebuilds the page.
+
+## Updating the APK
+
+Upload the built APK as a release asset on `spivpn-site`:
+
+```powershell
+$tok = "…"   # a GitHub token with repo scope
+$rel = (Invoke-RestMethod -Headers @{Authorization="Bearer $tok"} `
+  -Uri "https://api.github.com/repos/studiospike/spivpn-site/releases/tags/v1.0.0")
+Invoke-RestMethod -Headers @{Authorization="Bearer $tok"; "Content-Type"="application/vnd.android.package-archive"} `
+  -Method Post -InFile path\to\spivpn-1.0.0-arm64-v8a-release.apk `
+  -Uri "https://uploads.github.com/repos/studiospike/spivpn-site/releases/$($rel.id)/assets?name=spivpn.apk"
 ```
 
-Upload the APK as a **release asset** (GitHub → Releases → New release →
-attach the file). That keeps the source private while the file is downloadable.
+## The owner API
 
-## Deploy the owner API
-
-```bash
-npm i -g wrangler
-wrangler kv namespace create SPI_KV      # copy the id into wrangler.toml
-wrangler secret put OWNER_TOKEN          # a long random string
-wrangler deploy
-```
-
-Then in `index.html` set:
-
-```js
-const SPI_API = "https://spivpn-owner.<you>.workers.dev";
-```
-
-The panel then shows live countries and its switches write through to the API.
-
-## Endpoints
+Endpoints:
 
 - `POST /report {cc}` — the app reports its country. Returns `{blocked}`.
+- `POST /crash {text}` — the app uploads one crash report.
 - `GET  /blocked` — the list of blocked country codes.
-- `GET  /countries` — counts and flags (owner panel).
-- `POST /block {cc, blocked}` — needs `Authorization: Bearer <OWNER_TOKEN>`.
+- `GET  /countries` — counts and flags. **Needs** `Authorization: Bearer <OWNER_TOKEN>`.
+- `GET  /crashes` — the newest crash reports. Same token.
+- `POST /block {cc, blocked}` — allow or block a country. Same token.
+
+Redeploy after changing `worker.js`:
+
+```powershell
+$env:CLOUDFLARE_API_TOKEN = "…"
+$env:CLOUDFLARE_ACCOUNT_ID = "a1d08075a12fa66d94d670e4a070eb08"
+node <wrangler> deploy      # from site/worker
+```
 
 ## Privacy
 
-Only a two-letter country code and a count are stored. No IP addresses, no
-device identifiers, no traffic.
+Only a two-letter country code and a count are stored for countries. A crash
+report holds the stack and the device model — never a config or any traffic.
