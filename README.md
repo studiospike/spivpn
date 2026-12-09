@@ -14,10 +14,13 @@ of the Android app's build; it is deployed on its own.
 
 ## Live addresses
 
-- Page:  https://studiospike.github.io/spivpn-site/
+- Page:  https://studiospike.github.io/spivpn/
 - API:   https://spivpn-owner.ciomid1097.workers.dev
-- APK:   https://github.com/studiospike/spivpn-site/releases/latest/download/spivpn.apk
-- Owner: https://studiospike.github.io/spivpn-site/owner.html  ← **unlinked secret page**
+- APK:   https://github.com/studiospike/spivpn/releases/latest/download/spivpn.apk
+- Owner: https://studiospike.github.io/spivpn/owner.html  ← **unlinked secret page**
+
+The public page lives in `studiospike/spivpn`. The app's source lives in a
+separate **private** repo, `studiospike/spivpn-source`.
 
 The owner panel is **not** on the public page. It is a separate, unlinked page
 (`owner.html`) that shows nothing until the owner proves they are the owner, in
