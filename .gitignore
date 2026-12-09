@@ -1,0 +1,5 @@
+# Local only — never committed
+.owner-token.txt
+worker/.wrangler/
+.wrangler/
+node_modules/

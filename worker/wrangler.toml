@@ -1,0 +1,11 @@
+name = "spivpn-owner"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+account_id = "a1d08075a12fa66d94d670e4a070eb08"
+
+# One KV namespace holds the country counts and the allow/block flags.
+# Create it with:  wrangler kv namespace create SPI_KV
+# then paste the returned id below.
+[[kv_namespaces]]
+binding = "SPI_KV"
+id = "9d93f93336e14645acfad08712418bf9"

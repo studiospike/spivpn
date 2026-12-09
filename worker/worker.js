@@ -33,6 +33,15 @@ function cors(resp) {
   return new Response(resp.body, { status: resp.status, headers: h });
 }
 
+function ownerOk(request, env) {
+  const token = request.headers.get("authorization") || "";
+  return !!env.OWNER_TOKEN && token === "Bearer " + env.OWNER_TOKEN;
+}
+
+/** A crash report is capped so one runaway report cannot fill the namespace. */
+const MAX_CRASH_CHARS = 60_000;
+const MAX_CRASHES = 100;
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
@@ -47,10 +56,26 @@ export default {
       const key = "count:" + cc;
       const n = parseInt((await env.SPI_KV.get(key)) || "0", 10) + 1;
       await env.SPI_KV.put(key, String(n));
-      // Also remember the country exists, so it shows even at a count of 1.
       await env.SPI_KV.put("seen:" + cc, "1");
       const blocked = (await env.SPI_KV.get("block:" + cc)) === "1";
       return cors(json({ ok: true, blocked }));
+    }
+
+    // ---- the app sends a crash report (text only; nothing from traffic) ----
+    if (path === "/crash" && request.method === "POST") {
+      let text = "";
+      try { text = String((await request.json()).text || ""); } catch (_) {}
+      if (!text) return cors(json({ ok: false, error: "empty" }, 400));
+      text = text.slice(0, MAX_CRASH_CHARS);
+      const ts = Date.now();
+      await env.SPI_KV.put("crash:" + ts, text);
+      // Keep only the newest few so the namespace cannot grow without bound.
+      const all = await env.SPI_KV.list({ prefix: "crash:" });
+      const keys = all.keys.map(k => k.name).sort();
+      for (const k of keys.slice(0, Math.max(0, keys.length - MAX_CRASHES))) {
+        await env.SPI_KV.delete(k);
+      }
+      return cors(json({ ok: true }));
     }
 
     // ---- what the app should refuse ----
@@ -63,6 +88,7 @@ export default {
 
     // ---- owner: list countries with counts and flags ----
     if (path === "/countries" && request.method === "GET") {
+      if (!ownerOk(request, env)) return cors(json({ ok: false, error: "unauthorized" }, 401));
       const counts = await env.SPI_KV.list({ prefix: "count:" });
       const out = [];
       for (const k of counts.keys) {
@@ -74,12 +100,21 @@ export default {
       return cors(json({ countries: out }));
     }
 
+    // ---- owner: the newest crash reports ----
+    if (path === "/crashes" && request.method === "GET") {
+      if (!ownerOk(request, env)) return cors(json({ ok: false, error: "unauthorized" }, 401));
+      const list = await env.SPI_KV.list({ prefix: "crash:" });
+      const keys = list.keys.map(k => k.name).sort().reverse().slice(0, 20);
+      const out = [];
+      for (const k of keys) {
+        out.push({ at: parseInt(k.split(":")[1] || "0", 10), text: await env.SPI_KV.get(k) });
+      }
+      return cors(json({ crashes: out }));
+    }
+
     // ---- owner: allow or block a country ----
     if (path === "/block" && request.method === "POST") {
-      const token = request.headers.get("authorization") || "";
-      if (!env.OWNER_TOKEN || token !== "Bearer " + env.OWNER_TOKEN) {
-        return cors(json({ ok: false, error: "unauthorized" }, 401));
-      }
+      if (!ownerOk(request, env)) return cors(json({ ok: false, error: "unauthorized" }, 401));
       let body = {};
       try { body = await request.json(); } catch (_) {}
       const cc = String(body.cc || "").toUpperCase().slice(0, 2);
