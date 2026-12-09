@@ -34,8 +34,14 @@
   .mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
   .wrap{
     max-width:1080px;margin:0 auto;
-    padding-left:max(30px,env(safe-area-inset-left));
-    padding-right:max(30px,env(safe-area-inset-right));
+    padding-left:30px;
+    padding-right:30px;
+  }
+  @supports (padding: max(0px)){
+    .wrap{
+      padding-left:max(30px, env(safe-area-inset-left));
+      padding-right:max(30px, env(safe-area-inset-right));
+    }
   }
 
   header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
