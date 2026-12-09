@@ -18,6 +18,12 @@
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
+  /* A thin vermilion scrollbar instead of the default white bar. */
+  *{scrollbar-width:thin;scrollbar-color:var(--vermilion) transparent}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--vermilion);border-radius:8px}
+  ::-webkit-scrollbar-thumb:hover{background:#ff6a45}
   body{
     margin:0; background:var(--bg); color:var(--fg);
     font-family:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
@@ -26,17 +32,22 @@
   }
   html[dir="rtl"] body{font-family:"Vazirmatn","Inter","Segoe UI",system-ui,Tahoma,sans-serif}
   .mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .wrap{
+    max-width:1080px;margin:0 auto;
+    padding-left:max(30px,env(safe-area-inset-left));
+    padding-right:max(30px,env(safe-area-inset-right));
+  }
 
   header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
     background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
   .topin{display:flex;align-items:center;gap:14px;padding:14px 0}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:4px}
   .mark{width:30px;height:30px;flex:0 0 auto}
-  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--softgreen);
-    border:1px solid var(--edgegreen);color:#1E6B3A;border-radius:10px;padding:4px 9px;
-    font-size:11px;font-weight:700;letter-spacing:.5px;text-decoration:none}
-  .pill svg{width:12px;height:12px}
+  .pill{display:inline-flex;flex-direction:row;direction:ltr;align-items:center;gap:6px;
+    background:var(--softgreen);border:1px solid var(--edgegreen);color:#1E6B3A;border-radius:10px;
+    padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.5px;text-decoration:none;
+    line-height:1;white-space:nowrap}
+  .pill svg{width:12px;height:12px;display:block;flex:0 0 auto}
   .spacer{flex:1}
   .btn{border:1px solid var(--fg);background:transparent;color:var(--fg);border-radius:0;
     padding:9px 14px;font-weight:700;font-size:13px;letter-spacing:.6px;cursor:pointer;
@@ -164,7 +175,7 @@
     </div>
     <a class="pill" href="#donate" id="donatePill">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"
-        d="M12 21s-7-4.35-9.5-8.5C.6 9.6 2.2 6 5.6 6c2 0 3.2 1.1 4.4 2.6C11.2 7.1 12.4 6 14.4 6c3.4 0 5 3.6 3.1 6.5C19 16.65 12 21 12 21z"/></svg>
+        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       <span data-i18n="donate">Donate</span>
     </a>
     <div class="spacer"></div>
