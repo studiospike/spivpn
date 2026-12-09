@@ -136,6 +136,13 @@
   html[data-theme="dark"] .dl-card.best{background:#1A3326;border-color:#2E9E5B66}
   .meta{color:var(--sub);font-size:13px}
 
+  /* The download chooser */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);
+    display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal.hidden{display:none}
+  .modal-card{background:var(--bg);border:1px solid var(--line);border-radius:18px;
+    padding:20px;max-width:680px;width:100%;max-height:90vh;overflow:auto}
+
   .donate{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:720px){.donate{grid-template-columns:1fr}}
   .ton{border:2px solid var(--green);border-radius:16px;padding:20px;position:relative;overflow:hidden}
@@ -246,23 +253,7 @@
     <div class="wrap">
       <h2 class="reveal" data-i18n="dlTitle">Download</h2>
       <p class="sub reveal" data-i18n="dlSub">Android. Not sure which one? Take the universal build — it works on every phone.</p>
-      <div class="dl-grid">
-        <a class="dl-card best reveal" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-universal.apk">
-          <span class="tag" data-i18n="dlRec">RECOMMENDED</span>
-          <b data-i18n="dlUniversal">Universal</b>
-          <small data-i18n="dlUniversalSub">Works on any phone (32-bit or 64-bit). Largest file.</small>
-        </a>
-        <a class="dl-card reveal" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-arm64-v8a.apk">
-          <span class="tag" data-i18n="dlModern">MODERN</span>
-          <b data-i18n="dlArm64">arm64-v8a</b>
-          <small data-i18n="dlArm64Sub">Most phones from the last several years. Smaller file.</small>
-        </a>
-        <a class="dl-card reveal" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-armeabi-v7a.apk">
-          <span class="tag" data-i18n="dlOld">OLDER</span>
-          <b data-i18n="dlArmv7">armeabi-v7a</b>
-          <small data-i18n="dlArmv7Sub">Older or low-end 32-bit phones. Smallest file.</small>
-        </a>
-      </div>
+      <button class="btn solid reveal" id="dlOpen" style="padding:16px 28px;font-size:15px" data-i18n="dlOpen">Download the APK</button>
       <p class="hint reveal" style="margin-top:14px" data-i18n="dlHint">Android may warn about installing from outside a store; that is normal for a direct download.</p>
     </div>
   </section>
@@ -301,6 +292,34 @@
   </div>
 </footer>
 
+<!-- The download chooser: one button opens this, with a line for each phone. -->
+<div id="dlModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <b style="font-size:17px" data-i18n="dlModalTitle">Choose your version</b>
+      <button class="toggle" id="dlClose" aria-label="Close">✕</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0" data-i18n="dlModalSub">Not sure? Take Universal — it works on every phone.</p>
+    <div class="dl-grid" style="margin-top:14px">
+      <a class="dl-card best" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-universal.apk">
+        <span class="tag" data-i18n="dlRec">RECOMMENDED</span>
+        <b data-i18n="dlUniversal">Universal</b>
+        <small data-i18n="dlUniversalSub">Works on any phone (32-bit or 64-bit). Largest file.</small>
+      </a>
+      <a class="dl-card" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-arm64-v8a.apk">
+        <span class="tag" data-i18n="dlModern">MODERN</span>
+        <b data-i18n="dlArm64">arm64-v8a</b>
+        <small data-i18n="dlArm64Sub">Most phones from the last several years. Smaller file.</small>
+      </a>
+      <a class="dl-card" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-armeabi-v7a.apk">
+        <span class="tag" data-i18n="dlOld">OLDER</span>
+        <b data-i18n="dlArmv7">armeabi-v7a</b>
+        <small data-i18n="dlArmv7Sub">Older or low-end 32-bit phones. Smallest file.</small>
+      </a>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ---------------- i18n ---------------- */
 const I18N = {
@@ -318,6 +337,7 @@ const I18N = {
     c3t:"No account, no server of ours", c3d:"There is nothing to sign up for and no middle server of ours. Public servers carry their own credentials in the profile.",
     c4t:"A calm paper look", c4d:"Warm paper, hard ink, one accent — plus a pink sakura edition where tiny petals drift while a tunnel is up.",
     dlTitle:"Download", dlSub:"Android. Not sure which one? Take the universal build — it works on every phone.",
+    dlOpen:"Download the APK", dlModalTitle:"Choose your version", dlModalSub:"Not sure? Take Universal — it works on every phone.",
     dlRec:"RECOMMENDED", dlUniversal:"Universal", dlUniversalSub:"Works on any phone (32-bit or 64-bit). Largest file.",
     dlModern:"MODERN", dlArm64:"arm64-v8a", dlArm64Sub:"Most phones from the last several years. Smaller file.",
     dlOld:"OLDER", dlArmv7:"armeabi-v7a", dlArmv7Sub:"Older or low-end 32-bit phones. Smallest file.",
@@ -345,6 +365,7 @@ const I18N = {
     c3t:"بدون حساب، بدون سرور ما", c3d:"چیزی برای ثبت‌نام نیست و سرور واسطی از ما در میان نیست. سرورهای عمومی مشخصاتشان را داخل خود پروفایل دارند.",
     c4t:"ظاهر آرامِ کاغذی", c4d:"کاغذ گرم، مرکب پررنگ، یک رنگ تأکیدی — و یک نسخهٔ صورتی «ساکورا» که وقتی تونل برپاست چند گلبرگ ریز از صفحه می‌گذرند.",
     dlTitle:"دانلود", dlSub:"اندروید. مطمئن نیستی کدام؟ نسخهٔ Universal را بگیر — روی همهٔ گوشی‌ها کار می‌کند.",
+    dlOpen:"دانلود فایل APK", dlModalTitle:"نسخهٔ مناسب گوشی‌ات را انتخاب کن", dlModalSub:"مطمئن نیستی؟ Universal را بگیر — روی همهٔ گوشی‌ها کار می‌کند.",
     dlRec:"پیشنهادی", dlUniversal:"Universal", dlUniversalSub:"روی هر گوشی (۳۲ یا ۶۴بیتی) کار می‌کند. بزرگ‌ترین فایل.",
     dlModern:"مدرن", dlArm64:"arm64-v8a", dlArm64Sub:"بیشتر گوشی‌های چند سال اخیر. فایل کوچک‌تر.",
     dlOld:"قدیمی", dlArmv7:"armeabi-v7a", dlArmv7Sub:"گوشی‌های قدیمی یا رده‌پایین ۳۲بیتی. کوچک‌ترین فایل.",
@@ -418,6 +439,21 @@ document.getElementById("tonAddr").onclick = copyTon;
 /* ---------------- page view ----------------
    One count per load. No IP, no id, no cookie — just a number the owner panel reads. */
 fetch("https://spivpn-owner.ciomid1097.workers.dev/visit", { method: "POST" }).catch(()=>{});
+
+/* ---------------- download chooser ---------------- */
+(function(){
+  const modal = document.getElementById("dlModal");
+  const open = document.getElementById("dlOpen");
+  const close = document.getElementById("dlClose");
+  const heroBtn = document.querySelector(".hero .btn.solid");
+  const show = () => modal.classList.remove("hidden");
+  const hide = () => modal.classList.add("hidden");
+  if(open) open.onclick = show;
+  if(heroBtn) heroBtn.onclick = (e)=>{ e.preventDefault(); show(); };
+  if(close) close.onclick = hide;
+  modal.onclick = (e)=>{ if(e.target === modal) hide(); };
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape") hide(); });
+})();
 
 /* The owner panel is not on this page: it lives at owner.html, unlinked. */
 
