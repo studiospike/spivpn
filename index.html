@@ -387,8 +387,8 @@ document.getElementById("copyTon").onclick = copyTon;
 document.getElementById("tonAddr").onclick = copyTon;
 
 /* ---------------- APK link ---------------- */
-/* Set this to your GitHub Release asset URL after publishing. */
-const APK_URL = ""; // e.g. https://github.com/<user>/<repo>/releases/latest/download/spivpn.apk
+/* The public release asset of the page repo (the source repo stays private). */
+const APK_URL = "https://github.com/studiospike/spivpn-site/releases/latest/download/spivpn.apk";
 (function(){
   const a = document.getElementById("apkLink");
   if(APK_URL){ a.href = APK_URL; } else { a.href = "#"; a.onclick = (e)=>{ e.preventDefault(); alert(lang==="fa"?"به‌زودی: نشانی دانلود پس از انتشار تنظیم می‌شود.":"Coming soon: the download link is set after publishing."); }; }
