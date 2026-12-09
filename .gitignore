@@ -2,6 +2,7 @@
 .owner-token.txt
 .totp-secret.txt
 _totp_test.js
+_stats_test.js
 worker/.wrangler/
 .wrangler/
 node_modules/

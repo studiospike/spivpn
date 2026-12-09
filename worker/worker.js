@@ -153,6 +153,16 @@ export default {
       return cors(json({ blocked }));
     }
 
+    // ---- a page view, counted once per load (no IP, no id) ----
+    if (path === "/visit" && request.method === "POST") {
+      const day = new Date().toISOString().slice(0, 10);
+      const total = parseInt((await env.SPI_KV.get("views:total")) || "0", 10) + 1;
+      const today = parseInt((await env.SPI_KV.get("views:" + day)) || "0", 10) + 1;
+      await env.SPI_KV.put("views:total", String(total));
+      await env.SPI_KV.put("views:" + day, String(today));
+      return cors(json({ ok: true }));
+    }
+
     // ---- owner: exchange an authenticator code (or the token) for a session ----
     if (path === "/auth" && request.method === "POST") {
       const ip = request.headers.get("cf-connecting-ip") || "0";
@@ -194,6 +204,31 @@ export default {
         out.push({ at: parseInt(k.split(":")[1] || "0", 10), text: await env.SPI_KV.get(k) });
       }
       return cors(json({ crashes: out }));
+    }
+
+    // ---- owner: downloads (from GitHub releases) and page views (from /visit) ----
+    if (path === "/stats" && request.method === "GET") {
+      if (!await isAuthorized(request, env)) return cors(json({ ok: false, error: "unauthorized" }, 401));
+      const views = parseInt((await env.SPI_KV.get("views:total")) || "0", 10);
+      const today = new Date().toISOString().slice(0, 10);
+      const viewsToday = parseInt((await env.SPI_KV.get("views:" + today)) || "0", 10);
+      let downloads = 0;
+      const assets = [];
+      try {
+        const headers = { "user-agent": "spivpn-owner", accept: "application/vnd.github+json" };
+        if (env.GITHUB_TOKEN) headers.authorization = "Bearer " + env.GITHUB_TOKEN;
+        const r = await fetch("https://api.github.com/repos/studiospike/spivpn/releases", { headers });
+        if (r.ok) {
+          const releases = await r.json();
+          for (const rel of releases) {
+            for (const a of (rel.assets || [])) {
+              downloads += a.download_count || 0;
+              assets.push({ name: a.name, count: a.download_count || 0 });
+            }
+          }
+        }
+      } catch (_) {}
+      return cors(json({ views, viewsToday, downloads, assets }));
     }
 
     if (path === "/block" && request.method === "POST") {

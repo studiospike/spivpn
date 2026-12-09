@@ -79,6 +79,19 @@
 
     <div class="card" style="margin-top:18px">
       <div class="row" style="justify-content:space-between">
+        <b>Stats</b>
+        <span class="hint" id="statsHint"></span>
+      </div>
+      <div class="row" style="gap:34px;margin-top:12px">
+        <div><div id="statDownloads" style="font-size:24px;font-weight:800">—</div><div class="hint">Downloads</div></div>
+        <div><div id="statViews" style="font-size:24px;font-weight:800">—</div><div class="hint">Page views</div></div>
+        <div><div id="statViewsToday" style="font-size:24px;font-weight:800">—</div><div class="hint">Views today</div></div>
+      </div>
+      <div id="assetBreakdown" class="hint" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
         <b>Countries</b>
         <span class="hint" id="countriesHint"></span>
       </div>
@@ -175,6 +188,7 @@ async function load(){
     window.__last = d.countries || [];
     showPanel();
     render(window.__last);
+    loadStats();
   } catch(e){ $("gateHint").textContent = "Could not reach the server."; }
 }
 
@@ -189,6 +203,20 @@ async function loadCrashes(){
   } catch(e){ box.textContent = "Could not reach the server."; }
 }
 
+async function loadStats(){
+  try {
+    const r = await fetch(API + "/stats", { headers: auth() });
+    if(r.status === 401){ logout(); return; }
+    const d = await r.json();
+    $("statDownloads").textContent = (d.downloads || 0).toLocaleString();
+    $("statViews").textContent = (d.views || 0).toLocaleString();
+    $("statViewsToday").textContent = (d.viewsToday || 0).toLocaleString();
+    const a = (d.assets || []).map(x => x.name.replace(/^spivpn-|\.apk$/g,"") + ": " + x.count).join("  ·  ");
+    $("assetBreakdown").textContent = a;
+    $("statsHint").textContent = "";
+  } catch(e){ $("statsHint").textContent = "Could not reach the server."; }
+}
+
 function logout(){ localStorage.removeItem(KEY); session=""; location.reload(); }
 
 $("enter").onclick = enterCode;
@@ -196,7 +224,7 @@ $("code").addEventListener("keydown", e=>{ if(e.key === "Enter") enterCode(); })
 $("enterToken").onclick = enterToken;
 $("token").addEventListener("keydown", e=>{ if(e.key === "Enter") enterToken(); });
 $("useToken").onclick = (e)=>{ e.preventDefault(); $("tokenBox").classList.toggle("hidden"); };
-$("refresh").onclick = load;
+$("refresh").onclick = ()=>{ load(); loadStats(); };
 $("loadCrashes").onclick = loadCrashes;
 $("logout").onclick = logout;
 

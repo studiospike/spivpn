@@ -124,10 +124,16 @@
   .servercard{border:1px solid var(--edgegreen);background:var(--softgreen);border-radius:16px;padding:18px}
   html[data-theme="dark"] .servercard{background:#1A3326;border-color:#2E9E5B66}
 
-  .dl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  .dl a.apk{display:inline-flex;align-items:center;gap:10px;background:var(--fg);color:var(--bg);
-    padding:14px 20px;border-radius:0;font-weight:800;letter-spacing:.6px;text-decoration:none}
-  .dl a.apk:hover{background:var(--vermilion)}
+  .dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .dl-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:16px;
+    padding:16px;text-decoration:none;color:var(--fg);background:var(--card);
+    transition:border-color .2s ease,transform .2s ease}
+  .dl-card:hover{border-color:var(--vermilion);transform:translateY(-3px)}
+  .dl-card b{font-size:15px;letter-spacing:.3px}
+  .dl-card small{color:var(--sub);font-size:12px;line-height:1.5}
+  .dl-card .tag{align-self:flex-start;margin-bottom:2px}
+  .dl-card.best{border-color:var(--edgegreen);background:var(--softgreen)}
+  html[data-theme="dark"] .dl-card.best{background:#1A3326;border-color:#2E9E5B66}
   .meta{color:var(--sub);font-size:13px}
 
   .donate{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -239,12 +245,25 @@
   <section id="download">
     <div class="wrap">
       <h2 class="reveal" data-i18n="dlTitle">Download</h2>
-      <p class="sub reveal" data-i18n="dlSub">Android, 64-bit ARM. The APK is signed by the author; install it directly, no store needed.</p>
-      <div class="dl reveal">
-        <a class="apk" id="apkLink" href="#" data-i18n="dlBtn">Download the APK</a>
-        <span class="meta" id="apkMeta" data-i18n="dlMeta">Latest release · arm64-v8a</span>
+      <p class="sub reveal" data-i18n="dlSub">Android. Not sure which one? Take the universal build — it works on every phone.</p>
+      <div class="dl-grid">
+        <a class="dl-card best reveal" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-universal.apk">
+          <span class="tag" data-i18n="dlRec">RECOMMENDED</span>
+          <b data-i18n="dlUniversal">Universal</b>
+          <small data-i18n="dlUniversalSub">Works on any phone (32-bit or 64-bit). Largest file.</small>
+        </a>
+        <a class="dl-card reveal" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-arm64-v8a.apk">
+          <span class="tag" data-i18n="dlModern">MODERN</span>
+          <b data-i18n="dlArm64">arm64-v8a</b>
+          <small data-i18n="dlArm64Sub">Most phones from the last several years. Smaller file.</small>
+        </a>
+        <a class="dl-card reveal" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-armeabi-v7a.apk">
+          <span class="tag" data-i18n="dlOld">OLDER</span>
+          <b data-i18n="dlArmv7">armeabi-v7a</b>
+          <small data-i18n="dlArmv7Sub">Older or low-end 32-bit phones. Smallest file.</small>
+        </a>
       </div>
-      <p class="hint reveal" data-i18n="dlHint">Android may warn about installing from outside a store; that is normal for a direct download.</p>
+      <p class="hint reveal" style="margin-top:14px" data-i18n="dlHint">Android may warn about installing from outside a store; that is normal for a direct download.</p>
     </div>
   </section>
 
@@ -298,8 +317,10 @@ const I18N = {
     c2t:"Measured, not guessed", c2d:"A server is called connected only after a real request crossed the tunnel. Half-dead tunnels are replaced instead of reported as fine.",
     c3t:"No account, no server of ours", c3d:"There is nothing to sign up for and no middle server of ours. Public servers carry their own credentials in the profile.",
     c4t:"A calm paper look", c4d:"Warm paper, hard ink, one accent — plus a pink sakura edition where tiny petals drift while a tunnel is up.",
-    dlTitle:"Download", dlSub:"Android, 64-bit ARM. The APK is signed by the author; install it directly, no store needed.",
-    dlBtn:"Download the APK", dlMeta:"Latest release · arm64-v8a",
+    dlTitle:"Download", dlSub:"Android. Not sure which one? Take the universal build — it works on every phone.",
+    dlRec:"RECOMMENDED", dlUniversal:"Universal", dlUniversalSub:"Works on any phone (32-bit or 64-bit). Largest file.",
+    dlModern:"MODERN", dlArm64:"arm64-v8a", dlArm64Sub:"Most phones from the last several years. Smaller file.",
+    dlOld:"OLDER", dlArmv7:"armeabi-v7a", dlArmv7Sub:"Older or low-end 32-bit phones. Smallest file.",
     dlHint:"Android may warn about installing from outside a store; that is normal for a direct download.",
     dnTitle:"Support SpiVPN",
     dnSub:"SpiVPN has no server and no account, and stays free. If you would like to, you can help through either way below.",
@@ -323,8 +344,10 @@ const I18N = {
     c2t:"سنجیده، نه حدسی", c2d:"یک سرور فقط وقتی «متصل» خوانده می‌شود که یک درخواست واقعی از تونل رد شده باشد. تونل‌های نیمه‌مرده جایگزین می‌شوند، نه اینکه سالم گزارش شوند.",
     c3t:"بدون حساب، بدون سرور ما", c3d:"چیزی برای ثبت‌نام نیست و سرور واسطی از ما در میان نیست. سرورهای عمومی مشخصاتشان را داخل خود پروفایل دارند.",
     c4t:"ظاهر آرامِ کاغذی", c4d:"کاغذ گرم، مرکب پررنگ، یک رنگ تأکیدی — و یک نسخهٔ صورتی «ساکورا» که وقتی تونل برپاست چند گلبرگ ریز از صفحه می‌گذرند.",
-    dlTitle:"دانلود", dlSub:"اندروید، ۶۴بیتی ARM. فایل APK را خود سازنده امضا کرده؛ مستقیم نصب کنید، نیازی به فروشگاه نیست.",
-    dlBtn:"دانلود فایل APK", dlMeta:"آخرین نسخه · arm64-v8a",
+    dlTitle:"دانلود", dlSub:"اندروید. مطمئن نیستی کدام؟ نسخهٔ Universal را بگیر — روی همهٔ گوشی‌ها کار می‌کند.",
+    dlRec:"پیشنهادی", dlUniversal:"Universal", dlUniversalSub:"روی هر گوشی (۳۲ یا ۶۴بیتی) کار می‌کند. بزرگ‌ترین فایل.",
+    dlModern:"مدرن", dlArm64:"arm64-v8a", dlArm64Sub:"بیشتر گوشی‌های چند سال اخیر. فایل کوچک‌تر.",
+    dlOld:"قدیمی", dlArmv7:"armeabi-v7a", dlArmv7Sub:"گوشی‌های قدیمی یا رده‌پایین ۳۲بیتی. کوچک‌ترین فایل.",
     dlHint:"اندروید ممکن است دربارهٔ نصب از بیرون فروشگاه هشدار بدهد؛ برای دانلود مستقیم این طبیعی است.",
     dnTitle:"حمایت از SpiVPN",
     dnSub:"SpiVPN سرور و حساب ندارد و رایگان می‌ماند. اگر دوست داشتید، می‌توانید از هر یک از دو راه زیر کمک کنید.",
@@ -392,13 +415,9 @@ function copyTon(){
 document.getElementById("copyTon").onclick = copyTon;
 document.getElementById("tonAddr").onclick = copyTon;
 
-/* ---------------- APK link ---------------- */
-/* The public release asset of the page repo (the source repo stays private). */
-const APK_URL = "https://github.com/studiospike/spivpn/releases/latest/download/spivpn.apk";
-(function(){
-  const a = document.getElementById("apkLink");
-  if(APK_URL){ a.href = APK_URL; } else { a.href = "#"; a.onclick = (e)=>{ e.preventDefault(); alert(lang==="fa"?"به‌زودی: نشانی دانلود پس از انتشار تنظیم می‌شود.":"Coming soon: the download link is set after publishing."); }; }
-})();
+/* ---------------- page view ----------------
+   One count per load. No IP, no id, no cookie — just a number the owner panel reads. */
+fetch("https://spivpn-owner.ciomid1097.workers.dev/visit", { method: "POST" }).catch(()=>{});
 
 /* The owner panel is not on this page: it lives at owner.html, unlinked. */
 
