@@ -28,15 +28,6 @@
   .mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
   .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
 
-  /* ---- drifting petals, the sakura motion, always subtle ---- */
-  .petals{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  .petal{position:absolute;top:-6vh;width:11px;height:14px;border-radius:60% 40% 55% 45%/55% 55% 45% 45%;
-    background:linear-gradient(140deg,#F3A8BE,#EF7FA4);opacity:.5;animation:fall linear infinite}
-  @keyframes fall{
-    0%{transform:translate3d(0,-8vh,0) rotate(0deg)}
-    100%{transform:translate3d(9vw,110vh,0) rotate(320deg)}
-  }
-
   header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
     background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
   .topin{display:flex;align-items:center;gap:14px;padding:14px 0}
@@ -68,21 +59,38 @@
   .stat b{display:block;font-size:22px;letter-spacing:.5px}
   .stat span{font-size:12px;color:var(--sub);letter-spacing:.4px}
 
-  /* the dial, drawn in the app's own language */
+  /* ---- the dial, drawn in the app's own language ---- */
   .dialwrap{display:grid;place-items:center}
-  .dial{width:min(340px,80vw);aspect-ratio:1;border-radius:50%;position:relative;
-    border:1.5px solid var(--line)}
-  .dial::before{content:"";position:absolute;inset:8%;border-radius:50%;
-    border:1px dashed var(--line);animation:spin 44s linear infinite}
-  .dial::after{content:"";position:absolute;inset:20%;border-radius:50%;
-    background:radial-gradient(circle,rgba(255,59,18,.12),transparent 70%)}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .needle{position:absolute;left:50%;top:50%;width:2px;height:34%;background:var(--vermilion);
-    transform-origin:top center;animation:sweep 6s ease-in-out infinite alternate}
-  @keyframes sweep{from{transform:translate(-50%,-2px) rotate(-118deg)}to{transform:translate(-50%,-2px) rotate(118deg)}}
+  .dial{width:min(360px,82vw);aspect-ratio:1;border-radius:50%;position:relative;
+    border:1px solid var(--line)}
+  .dial .halo{position:absolute;inset:-6%;border-radius:50%;
+    background:radial-gradient(circle, color-mix(in srgb,var(--vermilion) 14%, transparent), transparent 68%);
+    animation:arcbreathe 5s ease-in-out infinite}
+  .dial .ticks{position:absolute;inset:0;border-radius:50%;
+    background:repeating-conic-gradient(from -90deg, var(--fg) 0 .6deg, transparent .6deg 6deg);
+    -webkit-mask:radial-gradient(closest-side, transparent 74%, #000 75% 82%, transparent 83%);
+            mask:radial-gradient(closest-side, transparent 74%, #000 75% 82%, transparent 83%);
+    opacity:.45}
+  .dial .ring{position:absolute;inset:13%;border-radius:50%;border:1px dashed var(--line);
+    animation:spin 70s linear infinite}
+  .dial .arc{position:absolute;inset:9%;border-radius:50%;
+    background:conic-gradient(from 160deg, var(--vermilion) 0 80deg, transparent 80deg 360deg);
+    -webkit-mask:radial-gradient(closest-side, transparent 87%, #000 88% 93%, transparent 94%);
+            mask:radial-gradient(closest-side, transparent 87%, #000 88% 93%, transparent 94%);
+    animation:arcbreathe 4.5s ease-in-out infinite}
+  .dial .needle{position:absolute;left:50%;top:50%;width:2px;height:31%;border-radius:2px;
+    background:linear-gradient(var(--vermilion), color-mix(in srgb,var(--vermilion) 35%, transparent));
+    transform-origin:top center;animation:sweep 7s ease-in-out infinite alternate;
+    box-shadow:0 0 10px color-mix(in srgb,var(--vermilion) 55%, transparent)}
+  .dial .hub{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;
+    background:var(--vermilion);transform:translate(-50%,-50%);
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--vermilion) 18%, transparent)}
   .dial .core{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
   .dial .core b{font-size:15px;letter-spacing:2px}
   .dial .core small{color:var(--sub);font-size:12px;letter-spacing:1px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes arcbreathe{0%,100%{opacity:.9}50%{opacity:.42}}
+  @keyframes sweep{from{transform:translate(-50%,0) rotate(-122deg)}to{transform:translate(-50%,0) rotate(122deg)}}
 
   section{padding:56px 0;border-top:1px solid var(--line)}
   h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.3px;margin:0 0 6px}
@@ -144,8 +152,6 @@
 </style>
 </head>
 <body>
-<div class="petals" id="petals" aria-hidden="true"></div>
-
 <header class="top">
   <div class="wrap topin">
     <div class="brand">
@@ -189,7 +195,12 @@
     </div>
     <div class="dialwrap">
       <div class="dial">
+        <div class="halo"></div>
+        <div class="ticks"></div>
+        <div class="ring"></div>
+        <div class="arc"></div>
         <div class="needle"></div>
+        <div class="hub"></div>
         <div class="core"><b>SPIVPN</b><small data-i18n="dialSub">measuring this line…</small></div>
       </div>
     </div>
@@ -351,23 +362,6 @@ document.getElementById("themeBtn").onclick = ()=>{
   document.documentElement.setAttribute("data-theme", cur);
   localStorage.setItem("spi_theme", cur);
 };
-
-/* ---------------- petals ---------------- */
-(function(){
-  const host = document.getElementById("petals");
-  const n = 14;
-  for(let i=0;i<n;i++){
-    const p = document.createElement("span");
-    p.className = "petal";
-    p.style.left = (Math.random()*100) + "vw";
-    p.style.animationDuration = (9 + Math.random()*11) + "s";
-    p.style.animationDelay = (-Math.random()*18) + "s";
-    p.style.opacity = (0.25 + Math.random()*0.4).toFixed(2);
-    const s = 0.7 + Math.random()*0.9;
-    p.style.transform = "scale("+s+")";
-    host.appendChild(p);
-  }
-})();
 
 /* ---------------- reveal on scroll ---------------- */
 const io = new IntersectionObserver((es)=>{
