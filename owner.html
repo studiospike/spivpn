@@ -45,14 +45,24 @@
 <body>
 <div class="wrap">
 
-  <!-- The gate: nothing below shows until the token is accepted. -->
+  <!-- The gate: nothing below shows until a code (or the token) is accepted. -->
   <div id="gate">
     <h1>OWNER</h1>
     <div class="card">
-      <p class="hint" id="gateHint">Enter the owner token to continue.</p>
+      <p class="hint" id="gateHint">Enter the 6-digit code from your authenticator app.</p>
       <div class="row" style="margin-top:12px">
-        <input id="token" type="password" autocomplete="off" placeholder="owner token" />
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+               placeholder="000000" style="letter-spacing:6px;font-size:20px;text-align:center" />
         <button id="enter">Enter</button>
+      </div>
+      <p class="hint" style="margin-top:10px">
+        <a href="#" id="useToken" style="color:inherit">Use the owner token instead</a>
+      </p>
+      <div id="tokenBox" class="hidden">
+        <div class="row" style="margin-top:8px">
+          <input id="token" type="password" autocomplete="off" placeholder="owner token" />
+          <button id="enterToken" class="ghost">Enter</button>
+        </div>
       </div>
     </div>
   </div>
@@ -88,34 +98,48 @@
 
 <script>
 const API = "https://spivpn-owner.ciomid1097.workers.dev";
-const KEY = "spi_owner_token";
-let token = localStorage.getItem(KEY) || "";
+const KEY = "spi_owner_session";
+let session = localStorage.getItem(KEY) || "";
 
 const $ = (id) => document.getElementById(id);
-const auth = () => token ? { authorization: "Bearer " + token } : {};
+const auth = () => session ? { authorization: "Bearer " + session } : {};
 
 function flag(cc){
   if(!cc || cc.length!==2) return "🌐";
   return String.fromCodePoint(...cc.toUpperCase().split("").map(c=>0x1F1E6 + c.charCodeAt(0) - 65));
 }
 
-async function enter(){
-  token = $("token").value.trim();
-  if(!token){ $("gateHint").textContent = "Enter the token."; return; }
+async function exchange(payload){
   try {
-    const r = await fetch(API + "/countries", { headers: auth() });
-    if(r.status === 401){ $("gateHint").textContent = "Wrong token."; return; }
-    if(!r.ok){ $("gateHint").textContent = "The server refused (" + r.status + ")."; return; }
-    localStorage.setItem(KEY, token);
+    const r = await fetch(API + "/auth", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if(r.status === 401){ $("gateHint").textContent = "Wrong code."; return false; }
+    if(r.status === 429){ $("gateHint").textContent = "Too many tries. Wait a few minutes."; return false; }
+    if(!r.ok){ $("gateHint").textContent = "The server refused (" + r.status + ")."; return false; }
     const d = await r.json();
-    show(d.countries || []);
-  } catch(e){ $("gateHint").textContent = "Could not reach the server."; }
+    session = d.session;
+    localStorage.setItem(KEY, session);
+    return true;
+  } catch(e){ $("gateHint").textContent = "Could not reach the server."; return false; }
 }
 
-function show(countries){
+async function enterCode(){
+  const code = ($("code").value || "").replace(/\D/g, "");
+  if(code.length !== 6){ $("gateHint").textContent = "The code is 6 digits."; return; }
+  if(await exchange({ code })) load();
+}
+
+async function enterToken(){
+  const token = $("token").value.trim();
+  if(!token){ $("gateHint").textContent = "Enter the token."; return; }
+  if(await exchange({ token })) load();
+}
+
+function showPanel(){
   $("gate").classList.add("hidden");
   $("panel").classList.remove("hidden");
-  render(countries);
 }
 
 function render(countries){
@@ -149,8 +173,9 @@ async function load(){
     if(r.status === 401){ logout(); return; }
     const d = await r.json();
     window.__last = d.countries || [];
+    showPanel();
     render(window.__last);
-  } catch(e){ $("countriesHint").textContent = "Could not reach the server."; }
+  } catch(e){ $("gateHint").textContent = "Could not reach the server."; }
 }
 
 async function loadCrashes(){
@@ -164,10 +189,13 @@ async function loadCrashes(){
   } catch(e){ box.textContent = "Could not reach the server."; }
 }
 
-function logout(){ localStorage.removeItem(KEY); token=""; location.reload(); }
+function logout(){ localStorage.removeItem(KEY); session=""; location.reload(); }
 
-$("enter").onclick = enter;
-$("token").addEventListener("keydown", e=>{ if(e.key === "Enter") enter(); });
+$("enter").onclick = enterCode;
+$("code").addEventListener("keydown", e=>{ if(e.key === "Enter") enterCode(); });
+$("enterToken").onclick = enterToken;
+$("token").addEventListener("keydown", e=>{ if(e.key === "Enter") enterToken(); });
+$("useToken").onclick = (e)=>{ e.preventDefault(); $("tokenBox").classList.toggle("hidden"); };
 $("refresh").onclick = load;
 $("loadCrashes").onclick = loadCrashes;
 $("logout").onclick = logout;
@@ -176,8 +204,8 @@ if(localStorage.getItem("spi_theme") === "dark" ||
    (!localStorage.getItem("spi_theme") && matchMedia("(prefers-color-scheme: dark)").matches))
   document.documentElement.setAttribute("data-theme","dark");
 
-// If a token is already stored, try it straight away.
-if(token) enter();
+// A stored session is tried straight away; if it has expired the gate comes back.
+if(session) load();
 </script>
 </body>
 </html>

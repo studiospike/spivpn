@@ -20,9 +20,31 @@ of the Android app's build; it is deployed on its own.
 - Owner: https://studiospike.github.io/spivpn-site/owner.html  ← **unlinked secret page**
 
 The owner panel is **not** on the public page. It is a separate, unlinked page
-(`owner.html`) that shows nothing until the owner token is entered. The token is
-**not** in this repo; it lives in `worker/.owner-token.txt` locally (git-ignored)
-and as the `OWNER_TOKEN` secret on the Worker.
+(`owner.html`) that shows nothing until the owner proves they are the owner, in
+one of two ways:
+
+- a **6-digit code** from an authenticator app (TOTP), or
+- the long **owner token** (fallback/recovery).
+
+Neither the TOTP secret nor the token is in this repo. They live in
+`worker/.totp-secret.txt` and `worker/.owner-token.txt` locally (git-ignored) and
+as the `TOTP_SECRET` and `OWNER_TOKEN` secrets on the Worker. A valid code is
+exchanged for a 12-hour session; the session — not the secret — is what the page
+stores.
+
+### Add the code to an authenticator app (once)
+
+Open Google Authenticator / Authy / Aegis → *Enter a setup key*:
+
+- Name: `SpiVPN Owner`
+- Key: the value in `worker/.totp-secret.txt`
+- Type: Time-based
+
+Or scan this URI:
+
+```
+otpauth://totp/SpiVPN%20Owner?secret=<TOTP_SECRET>&issuer=SpiVPN&digits=6&period=30
+```
 
 ## Publishing the page
 
