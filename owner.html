@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow,noarchive" />
+<title>Owner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141414'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --paper:#F2EDE4; --ink:#141414; --muted:#6C665C; --rule:rgba(20,20,20,.22);
+    --vermilion:#FF3B12; --green:#2E9E5B;
+    --bg:var(--paper); --fg:var(--ink); --sub:var(--muted); --line:var(--rule); --card:#ffffff8f;
+  }
+  html[data-theme="dark"]{ --bg:#121212; --fg:#F1EADF; --sub:#9C9488; --line:rgba(241,234,223,.20); --card:#ffffff0f; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.6}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 22px}
+  h1{font-size:22px;letter-spacing:2px;margin:0 0 18px}
+  .card{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;margin-bottom:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=password],input[type=text]{flex:1;min-width:220px;background:transparent;color:var(--fg);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit}
+  button{background:var(--fg);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;
+    font-weight:700;font-size:13px;letter-spacing:.4px;cursor:pointer}
+  button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+  button:hover{background:var(--vermilion);color:#fff;border-color:var(--vermilion)}
+  .bar{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .bar .flag{font-size:20px;width:26px;text-align:center}
+  .bar .name{flex:1}
+  .bar .cnt{color:var(--sub);font-variant-numeric:tabular-nums}
+  .switch{width:44px;height:24px;border-radius:12px;background:#00000022;position:relative;cursor:pointer;border:1px solid var(--line)}
+  .switch i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--fg);transition:left .2s,background .2s}
+  .switch.on{background:var(--green);border-color:var(--green)}
+  .switch.on i{left:22px;background:#fff}
+  .hint{color:var(--sub);font-size:13px}
+  pre{white-space:pre-wrap;max-height:320px;overflow:auto;border:1px solid var(--line);
+    border-radius:12px;padding:12px;font-size:11px;margin:8px 0 0}
+  .hidden{display:none}
+  #gate{max-width:420px;margin:12vh auto 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- The gate: nothing below shows until the token is accepted. -->
+  <div id="gate">
+    <h1>OWNER</h1>
+    <div class="card">
+      <p class="hint" id="gateHint">Enter the owner token to continue.</p>
+      <div class="row" style="margin-top:12px">
+        <input id="token" type="password" autocomplete="off" placeholder="owner token" />
+        <button id="enter">Enter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- The panel, revealed after login. -->
+  <div id="panel" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <h1 style="margin:0">OWNER</h1>
+      <div class="row">
+        <button class="ghost" id="refresh">Refresh</button>
+        <button class="ghost" id="logout">Log out</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="row" style="justify-content:space-between">
+        <b>Countries</b>
+        <span class="hint" id="countriesHint"></span>
+      </div>
+      <div id="list"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b>Crash reports</b>
+        <button class="ghost" id="loadCrashes">Load</button>
+      </div>
+      <pre id="crashes">—</pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = "https://spivpn-owner.ciomid1097.workers.dev";
+const KEY = "spi_owner_token";
+let token = localStorage.getItem(KEY) || "";
+
+const $ = (id) => document.getElementById(id);
+const auth = () => token ? { authorization: "Bearer " + token } : {};
+
+function flag(cc){
+  if(!cc || cc.length!==2) return "🌐";
+  return String.fromCodePoint(...cc.toUpperCase().split("").map(c=>0x1F1E6 + c.charCodeAt(0) - 65));
+}
+
+async function enter(){
+  token = $("token").value.trim();
+  if(!token){ $("gateHint").textContent = "Enter the token."; return; }
+  try {
+    const r = await fetch(API + "/countries", { headers: auth() });
+    if(r.status === 401){ $("gateHint").textContent = "Wrong token."; return; }
+    if(!r.ok){ $("gateHint").textContent = "The server refused (" + r.status + ")."; return; }
+    localStorage.setItem(KEY, token);
+    const d = await r.json();
+    show(d.countries || []);
+  } catch(e){ $("gateHint").textContent = "Could not reach the server."; }
+}
+
+function show(countries){
+  $("gate").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  render(countries);
+}
+
+function render(countries){
+  const list = $("list");
+  list.innerHTML = "";
+  countries.slice().sort((a,b)=>b.count-a.count).forEach(row=>{
+    const el = document.createElement("div");
+    el.className = "bar";
+    el.innerHTML =
+      '<span class="flag">'+flag(row.cc)+'</span>'+
+      '<span class="name">'+row.name+'</span>'+
+      '<span class="cnt">'+row.count.toLocaleString()+'</span>'+
+      '<span class="switch '+(row.blocked?"":"on")+'" role="switch"><i></i></span>';
+    el.querySelector(".switch").onclick = ()=>toggle(row);
+    list.appendChild(el);
+  });
+  $("countriesHint").textContent = countries.length ? "" : "No countries yet.";
+}
+
+function toggle(row){
+  row.blocked = !row.blocked;
+  fetch(API + "/block", { method:"POST",
+    headers: Object.assign({"content-type":"application/json"}, auth()),
+    body: JSON.stringify({ cc: row.cc, blocked: row.blocked }) }).catch(()=>{});
+  render(window.__last || []);
+}
+
+async function load(){
+  try {
+    const r = await fetch(API + "/countries", { headers: auth() });
+    if(r.status === 401){ logout(); return; }
+    const d = await r.json();
+    window.__last = d.countries || [];
+    render(window.__last);
+  } catch(e){ $("countriesHint").textContent = "Could not reach the server."; }
+}
+
+async function loadCrashes(){
+  const box = $("crashes");
+  box.textContent = "…";
+  try {
+    const r = await fetch(API + "/crashes", { headers: auth() });
+    const d = await r.json();
+    const list = d.crashes || [];
+    box.textContent = list.length ? list.map(c=>new Date(c.at).toLocaleString()+"\n"+c.text).join("\n\n----------\n\n") : "—";
+  } catch(e){ box.textContent = "Could not reach the server."; }
+}
+
+function logout(){ localStorage.removeItem(KEY); token=""; location.reload(); }
+
+$("enter").onclick = enter;
+$("token").addEventListener("keydown", e=>{ if(e.key === "Enter") enter(); });
+$("refresh").onclick = load;
+$("loadCrashes").onclick = loadCrashes;
+$("logout").onclick = logout;
+
+if(localStorage.getItem("spi_theme") === "dark" ||
+   (!localStorage.getItem("spi_theme") && matchMedia("(prefers-color-scheme: dark)").matches))
+  document.documentElement.setAttribute("data-theme","dark");
+
+// If a token is already stored, try it straight away.
+if(token) enter();
+</script>
+</body>
+</html>

@@ -17,10 +17,12 @@ of the Android app's build; it is deployed on its own.
 - Page:  https://studiospike.github.io/spivpn-site/
 - API:   https://spivpn-owner.ciomid1097.workers.dev
 - APK:   https://github.com/studiospike/spivpn-site/releases/latest/download/spivpn.apk
+- Owner: https://studiospike.github.io/spivpn-site/owner.html  ← **unlinked secret page**
 
-The owner token is **not** in this repo. It lives in `worker/.owner-token.txt`
-locally (git-ignored) and as the `OWNER_TOKEN` secret on the Worker. To read the
-panel, open the page, paste the token into the owner panel and press Unlock.
+The owner panel is **not** on the public page. It is a separate, unlinked page
+(`owner.html`) that shows nothing until the owner token is entered. The token is
+**not** in this repo; it lives in `worker/.owner-token.txt` locally (git-ignored)
+and as the `OWNER_TOKEN` secret on the Worker.
 
 ## Publishing the page
 

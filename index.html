@@ -254,33 +254,6 @@
       </div>
     </div>
   </section>
-
-  <section id="owner">
-    <div class="wrap">
-      <h2 class="reveal" data-i18n="owTitle">Owner panel</h2>
-      <p class="sub reveal" data-i18n="owSub">Countries that used the app, and a switch to allow or block each one. This page is for the owner only.</p>
-      <div class="owner reveal">
-        <div class="owner-head">
-          <h3 data-i18n="owCountries">Countries</h3>
-          <div class="spacer"></div>
-          <input id="ownerToken" class="toggle" type="password" autocomplete="off"
-                 data-i18n-ph="owToken" placeholder="owner token" style="min-width:200px" />
-          <button class="toggle" id="ownerSave" data-i18n="owUnlock">Unlock</button>
-          <button class="toggle" id="ownerRefresh" data-i18n="owRefresh">Refresh</button>
-        </div>
-        <div id="ownerList"></div>
-        <p class="hint" id="ownerHint"></p>
-
-        <div class="owner-head" style="margin-top:16px">
-          <h3 data-i18n="owCrashes">Crash reports</h3>
-          <div class="spacer"></div>
-          <button class="toggle" id="ownerCrashes" data-i18n="owLoadCrashes">Load</button>
-        </div>
-        <pre id="crashBox" class="mono" style="white-space:pre-wrap;max-height:280px;overflow:auto;
-          border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11px;margin:8px 0 0"></pre>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -361,7 +334,6 @@ function applyLang(){
   });
   document.getElementById("langBtn").textContent = lang === "fa" ? "English" : "فارسی";
   document.title = lang === "fa" ? "SpiVPN — وی‌پی‌ان رایگان و بدون حساب" : "SpiVPN — free, account-free VPN";
-  renderOwner();
 }
 document.getElementById("langBtn").onclick = ()=>{
   lang = lang === "fa" ? "en" : "fa";
@@ -411,88 +383,11 @@ const APK_URL = "https://github.com/studiospike/spivpn-site/releases/latest/down
   if(APK_URL){ a.href = APK_URL; } else { a.href = "#"; a.onclick = (e)=>{ e.preventDefault(); alert(lang==="fa"?"به‌زودی: نشانی دانلود پس از انتشار تنظیم می‌شود.":"Coming soon: the download link is set after publishing."); }; }
 })();
 
-/* ---------------- owner panel ----------------
-   Talks to the owner Worker (see worker/worker.js). The panel asks for the
-   owner token once and keeps it in this browser only. */
-const SPI_API = "https://spivpn-owner.ciomid1097.workers.dev";
-const DEMO = [
-  { cc:"IR", name:"Iran",        count:1284, blocked:false },
-  { cc:"DE", name:"Germany",     count:412,  blocked:false },
-  { cc:"US", name:"United States",count:377, blocked:false },
-  { cc:"TR", name:"Türkiye",     count:201,  blocked:false },
-  { cc:"AE", name:"UAE",         count:166,  blocked:false },
-  { cc:"NL", name:"Netherlands", count:98,   blocked:true  }
-];
-let ownerData = null;
-let ownerToken = localStorage.getItem("spi_owner") || "";
-function authHeaders(){ return ownerToken ? { authorization: "Bearer " + ownerToken } : {}; }
-function flag(cc){
-  if(!cc || cc.length!==2) return "🌐";
-  return String.fromCodePoint(...cc.toUpperCase().split("").map(c=>0x1F1E6 + c.charCodeAt(0) - 65));
-}
-function renderOwner(){
-  const list = document.getElementById("ownerList");
-  const hint = document.getElementById("ownerHint");
-  const data = ownerData || DEMO;
-  list.innerHTML = "";
-  data.slice().sort((a,b)=>b.count-a.count).forEach(row=>{
-    const el = document.createElement("div");
-    el.className = "bar";
-    el.innerHTML =
-      '<span class="flag">'+flag(row.cc)+'</span>'+
-      '<span class="name">'+row.name+'</span>'+
-      '<span class="cnt">'+row.count.toLocaleString(lang==="fa"?"fa-IR":"en-US")+'</span>'+
-      '<span class="switch '+(row.blocked?"":"on")+'" role="switch" aria-checked="'+(row.blocked?"false":"true")+'"><i></i></span>';
-    el.querySelector(".switch").onclick = ()=>toggleBlock(row.cc);
-    list.appendChild(el);
-  });
-  if(!SPI_API){
-    hint.textContent = lang==="fa"?"نمونهٔ محلی.":"Local demo.";
-  } else if(!ownerToken){
-    hint.textContent = lang==="fa"?"برای دیدن داده‌ی واقعی، توکن مالک را وارد و Unlock بزن.":"Enter the owner token and press Unlock to see live data.";
-  } else {
-    hint.textContent = lang==="fa"?"متصل به API مالک.":"Connected to the owner API.";
-  }
-}
-function toggleBlock(cc){
-  const data = ownerData || DEMO;
-  const row = data.find(r=>r.cc===cc);
-  if(!row) return;
-  row.blocked = !row.blocked;
-  renderOwner();
-  if(SPI_API && ownerToken){
-    fetch(SPI_API+"/block",{method:"POST",headers:Object.assign({"content-type":"application/json"},authHeaders()),
-      body:JSON.stringify({cc:cc, blocked:row.blocked})}).catch(()=>{});
-  }
-}
-function loadOwner(){
-  if(!SPI_API || !ownerToken){ ownerData = null; renderOwner(); return; }
-  fetch(SPI_API+"/countries",{headers:authHeaders()}).then(r=>r.json())
-    .then(d=>{ ownerData = d.countries || []; renderOwner(); })
-    .catch(()=>{ ownerData = null; renderOwner(); });
-}
-function loadCrashes(){
-  const box = document.getElementById("crashBox");
-  if(!SPI_API || !ownerToken){ box.textContent = "—"; return; }
-  box.textContent = "…";
-  fetch(SPI_API+"/crashes",{headers:authHeaders()}).then(r=>r.json())
-    .then(d=>{
-      const list = d.crashes || [];
-      box.textContent = list.length ? list.map(c=>new Date(c.at).toLocaleString()+"\n"+c.text).join("\n\n----------\n\n") : "—";
-    }).catch(()=>{ box.textContent = "—"; });
-}
-document.getElementById("ownerRefresh").onclick = loadOwner;
-document.getElementById("ownerSave").onclick = ()=>{
-  ownerToken = document.getElementById("ownerToken").value.trim();
-  localStorage.setItem("spi_owner", ownerToken);
-  loadOwner();
-};
-document.getElementById("ownerCrashes").onclick = loadCrashes;
+/* The owner panel is not on this page: it lives at owner.html, unlinked. */
 
 /* ---------------- boot ---------------- */
 document.getElementById("yr").textContent = new Date().getFullYear();
 applyLang();
-loadOwner();
 </script>
 </body>
 </html>
