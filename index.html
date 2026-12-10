@@ -252,7 +252,7 @@
   <section id="download">
     <div class="wrap">
       <h2 class="reveal" data-i18n="dlTitle">Download</h2>
-      <p class="sub reveal" data-i18n="dlSub">Android. Not sure which one? Take the universal build — it works on every phone.</p>
+      <p class="sub reveal" data-i18n="dlSub">Android, 64-bit ARM. One file covers every supported phone.</p>
       <button class="btn solid reveal" id="dlOpen" style="padding:16px 28px;font-size:15px" data-i18n="dlOpen">Download the APK</button>
       <p class="hint reveal" style="margin-top:14px" data-i18n="dlHint">Android may warn about installing from outside a store; that is normal for a direct download.</p>
     </div>
@@ -292,31 +292,22 @@
   </div>
 </footer>
 
-<!-- The download chooser: one button opens this, with a line for each phone. -->
+<!-- The download chooser: one button opens this. The app is arm64-only, so there is one build. -->
 <div id="dlModal" class="modal hidden">
   <div class="modal-card">
     <div class="row" style="justify-content:space-between;align-items:center">
-      <b style="font-size:17px" data-i18n="dlModalTitle">Choose your version</b>
+      <b style="font-size:17px" data-i18n="dlModalTitle">Download the APK</b>
       <button class="toggle" id="dlClose" aria-label="Close">✕</button>
     </div>
-    <p class="hint" style="margin:8px 0 0" data-i18n="dlModalSub">Not sure? Take Universal — it works on every phone.</p>
+    <p class="hint" style="margin:8px 0 0" data-i18n="dlModalSub">One build for every supported phone.</p>
     <div class="dl-grid" style="margin-top:14px">
       <a class="dl-card best" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-universal.apk">
         <span class="tag" data-i18n="dlRec">RECOMMENDED</span>
         <b data-i18n="dlUniversal">Universal</b>
-        <small data-i18n="dlUniversalSub">Works on any phone (32-bit or 64-bit). Largest file.</small>
-      </a>
-      <a class="dl-card" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-arm64-v8a.apk">
-        <span class="tag" data-i18n="dlModern">MODERN</span>
-        <b data-i18n="dlArm64">arm64-v8a</b>
-        <small data-i18n="dlArm64Sub">Most phones from the last several years. Smaller file.</small>
-      </a>
-      <a class="dl-card" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-armeabi-v7a.apk">
-        <span class="tag" data-i18n="dlOld">OLDER</span>
-        <b data-i18n="dlArmv7">armeabi-v7a</b>
-        <small data-i18n="dlArmv7Sub">Older or low-end 32-bit phones. Smallest file.</small>
+        <small data-i18n="dlUniversalSub">For 64-bit ARM phones — every Android phone from the last several years.</small>
       </a>
     </div>
+    <p class="hint" style="margin-top:12px" data-i18n="dl64Note">SpiVPN needs a 64-bit ARM phone. Its VPN engines are built for arm64 only, so on an older 32-bit phone the installer refuses to install it. Those phones are not supported.</p>
   </div>
 </div>
 
@@ -336,11 +327,10 @@ const I18N = {
     c2t:"Measured, not guessed", c2d:"A server is called connected only after a real request crossed the tunnel. Half-dead tunnels are replaced instead of reported as fine.",
     c3t:"No account, no server of ours", c3d:"There is nothing to sign up for and no middle server of ours. Public servers carry their own credentials in the profile.",
     c4t:"A calm paper look", c4d:"Warm paper, hard ink, one accent — plus a pink sakura edition where tiny petals drift while a tunnel is up.",
-    dlTitle:"Download", dlSub:"Android. Not sure which one? Take the universal build — it works on every phone.",
-    dlOpen:"Download the APK", dlModalTitle:"Choose your version", dlModalSub:"Not sure? Take Universal — it works on every phone.",
-    dlRec:"RECOMMENDED", dlUniversal:"Universal", dlUniversalSub:"Works on any phone (32-bit or 64-bit). Largest file.",
-    dlModern:"MODERN", dlArm64:"arm64-v8a", dlArm64Sub:"Most phones from the last several years. Smaller file.",
-    dlOld:"OLDER", dlArmv7:"armeabi-v7a", dlArmv7Sub:"Older or low-end 32-bit phones. Smallest file.",
+    dlTitle:"Download", dlSub:"Android, 64-bit ARM. One file covers every supported phone.",
+    dlOpen:"Download the APK", dlModalTitle:"Download the APK", dlModalSub:"One build for every supported phone.",
+    dlRec:"RECOMMENDED", dlUniversal:"Universal", dlUniversalSub:"For 64-bit ARM phones — every Android phone from the last several years.",
+    dl64Note:"SpiVPN needs a 64-bit ARM phone. Its VPN engines are built for arm64 only, so on an older 32-bit phone the installer refuses to install it. Those phones are not supported.",
     dlHint:"Android may warn about installing from outside a store; that is normal for a direct download.",
     dnTitle:"Support SpiVPN",
     dnSub:"SpiVPN has no server and no account, and stays free. If you would like to, you can help through either way below.",
@@ -364,11 +354,10 @@ const I18N = {
     c2t:"سنجیده، نه حدسی", c2d:"یک سرور فقط وقتی «متصل» خوانده می‌شود که یک درخواست واقعی از تونل رد شده باشد. تونل‌های نیمه‌مرده جایگزین می‌شوند، نه اینکه سالم گزارش شوند.",
     c3t:"بدون حساب، بدون سرور ما", c3d:"چیزی برای ثبت‌نام نیست و سرور واسطی از ما در میان نیست. سرورهای عمومی مشخصاتشان را داخل خود پروفایل دارند.",
     c4t:"ظاهر آرامِ کاغذی", c4d:"کاغذ گرم، مرکب پررنگ، یک رنگ تأکیدی — و یک نسخهٔ صورتی «ساکورا» که وقتی تونل برپاست چند گلبرگ ریز از صفحه می‌گذرند.",
-    dlTitle:"دانلود", dlSub:"اندروید. مطمئن نیستی کدام؟ نسخهٔ Universal را بگیر — روی همهٔ گوشی‌ها کار می‌کند.",
-    dlOpen:"دانلود فایل APK", dlModalTitle:"نسخهٔ مناسب گوشی‌ات را انتخاب کن", dlModalSub:"مطمئن نیستی؟ Universal را بگیر — روی همهٔ گوشی‌ها کار می‌کند.",
-    dlRec:"پیشنهادی", dlUniversal:"Universal", dlUniversalSub:"روی هر گوشی (۳۲ یا ۶۴بیتی) کار می‌کند. بزرگ‌ترین فایل.",
-    dlModern:"مدرن", dlArm64:"arm64-v8a", dlArm64Sub:"بیشتر گوشی‌های چند سال اخیر. فایل کوچک‌تر.",
-    dlOld:"قدیمی", dlArmv7:"armeabi-v7a", dlArmv7Sub:"گوشی‌های قدیمی یا رده‌پایین ۳۲بیتی. کوچک‌ترین فایل.",
+    dlTitle:"دانلود", dlSub:"اندروید، ۶۴بیتی ARM. یک فایل برای همهٔ گوشی‌های پشتیبانی‌شده.",
+    dlOpen:"دانلود فایل APK", dlModalTitle:"دانلود فایل APK", dlModalSub:"یک نسخه برای همهٔ گوشی‌های پشتیبانی‌شده.",
+    dlRec:"پیشنهادی", dlUniversal:"Universal", dlUniversalSub:"برای گوشی‌های ۶۴بیتی ARM — هر گوشی اندرویدی از چند سال اخیر.",
+    dl64Note:"SpiVPN به گوشی ۶۴بیتی ARM نیاز دارد. موتورهای وی‌پی‌ان آن فقط برای arm64 ساخته شده‌اند، پس روی گوشی قدیمی ۳۲بیتی نصب‌کننده از نصب سر باز می‌زند. آن گوشی‌ها پشتیبانی نمی‌شوند.",
     dlHint:"اندروید ممکن است دربارهٔ نصب از بیرون فروشگاه هشدار بدهد؛ برای دانلود مستقیم این طبیعی است.",
     dnTitle:"حمایت از SpiVPN",
     dnSub:"SpiVPN سرور و حساب ندارد و رایگان می‌ماند. اگر دوست داشتید، می‌توانید از هر یک از دو راه زیر کمک کنید.",
