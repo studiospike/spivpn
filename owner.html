@@ -158,12 +158,16 @@ function showPanel(){
 function render(countries){
   const list = $("list");
   list.innerHTML = "";
+  let names = null;
+  try { names = new Intl.DisplayNames([navigator.language || "en"], { type: "region" }); } catch(e){}
   countries.slice().sort((a,b)=>b.count-a.count).forEach(row=>{
     const el = document.createElement("div");
     el.className = "bar";
+    let label = row.name;
+    try { label = (names && names.of(row.cc)) || row.name; } catch(e){}
     el.innerHTML =
       '<span class="flag">'+flag(row.cc)+'</span>'+
-      '<span class="name">'+row.name+'</span>'+
+      '<span class="name">'+label+'</span>'+
       '<span class="cnt">'+row.count.toLocaleString()+'</span>'+
       '<span class="switch '+(row.blocked?"":"on")+'" role="switch"><i></i></span>';
     el.querySelector(".switch").onclick = ()=>toggle(row);
