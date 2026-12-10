@@ -15,7 +15,7 @@ of the Android app's build; it is deployed on its own.
 ## Live addresses
 
 - Page:  https://studiospike.github.io/spivpn/
-- APK:   https://github.com/studiospike/spivpn/releases/latest/download/spivpn.apk
+- APK:   https://github.com/studiospike/spivpn/releases/latest/download/spivpn-universal.apk
 
 The public page lives in `studiospike/spivpn`. The app's source lives in a
 separate **private** repo, `studiospike/spivpn-source`. The owner panel is a
@@ -51,22 +51,25 @@ otpauth://totp/SpiVPN%20Owner?secret=<TOTP_SECRET>&issuer=SpiVPN&digits=6&period
 
 ## Publishing the page
 
-The page repo is public; the app's source lives in a **separate private** repo
-(`studiospike/spivpn`). Pages is set to deploy from `main` / root.
+The page repo is public (`studiospike/spivpn`); the app's source lives in a
+**separate private** repo (`studiospike/spivpn-source`). Pages is set to deploy
+from `main` / root.
 
 To update: edit `index.html`, commit, push. GitHub rebuilds the page.
 
 ## Updating the APK
 
-Upload the built APK as a release asset on `spivpn-site`:
+The app is **64-bit ARM only** (`arm64-v8a`), and a release carries one asset,
+named exactly `spivpn-universal.apk` so every published link keeps resolving.
+Upload the built APK to a release on `studiospike/spivpn`:
 
 ```powershell
 $tok = "…"   # a GitHub token with repo scope
 $rel = (Invoke-RestMethod -Headers @{Authorization="Bearer $tok"} `
-  -Uri "https://api.github.com/repos/studiospike/spivpn-site/releases/tags/v1.0.0")
+  -Uri "https://api.github.com/repos/studiospike/spivpn/releases/tags/v1.0.1")
 Invoke-RestMethod -Headers @{Authorization="Bearer $tok"; "Content-Type"="application/vnd.android.package-archive"} `
-  -Method Post -InFile path\to\spivpn-1.0.0-arm64-v8a-release.apk `
-  -Uri "https://uploads.github.com/repos/studiospike/spivpn-site/releases/$($rel.id)/assets?name=spivpn.apk"
+  -Method Post -InFile path\to\spivpn-1.0.1-universal-release.apk `
+  -Uri "https://uploads.github.com/repos/studiospike/spivpn/releases/$($rel.id)/assets?name=spivpn-universal.apk"
 ```
 
 ## The owner API
@@ -75,9 +78,12 @@ Endpoints:
 
 - `POST /report {cc}` — the app reports its country. Returns `{blocked}`.
 - `POST /crash {text}` — the app uploads one crash report.
+- `POST /visit` — one page view, counted once per load (no IP, no id).
 - `GET  /blocked` — the list of blocked country codes.
-- `GET  /countries` — counts and flags. **Needs** `Authorization: Bearer <OWNER_TOKEN>`.
+- `POST /auth {code|token}` — exchange a 6-digit authenticator code (or the owner token) for a 12-hour session.
+- `GET  /countries` — counts and flags. **Needs** `Authorization: Bearer <session-or-token>`.
 - `GET  /crashes` — the newest crash reports. Same token.
+- `GET  /stats` — total downloads (from the GitHub releases) and page views. Same token.
 - `POST /block {cc, blocked}` — allow or block a country. Same token.
 
 Redeploy after changing `worker.js`:
