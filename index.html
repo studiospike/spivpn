@@ -245,6 +245,7 @@
         <div class="card reveal"><span class="tag">HONEST</span><h3 data-i18n="c2t">Measured, not guessed</h3><p data-i18n="c2d">A server is called connected only after a real request crossed the tunnel. Half-dead tunnels are replaced instead of reported as fine.</p></div>
         <div class="card reveal"><span class="tag">PRIVATE</span><h3 data-i18n="c3t">No account, no server of ours</h3><p data-i18n="c3d">There is nothing to sign up for and no middle server of ours. Public servers carry their own credentials in the profile.</p></div>
         <div class="card reveal"><span class="tag">PAPER</span><h3 data-i18n="c4t">A calm paper look</h3><p data-i18n="c4d">Warm paper, hard ink, one accent — plus a pink sakura edition where tiny petals drift while a tunnel is up.</p></div>
+        <div class="card reveal"><span class="tag">SIMPLE</span><h3 data-i18n="c5t">One dial: Simple mode</h3><p data-i18n="c5d">A black-glass screen with giant waves: one tap lets the most stable public server connect by itself, fills the dial with the exit country's flag, and shows live speed and data used.</p></div>
       </div>
     </div>
   </section>
@@ -255,6 +256,18 @@
       <p class="sub reveal" data-i18n="dlSub">Android, 64-bit ARM. One file covers every supported phone.</p>
       <button class="btn solid reveal" id="dlOpen" style="padding:16px 28px;font-size:15px" data-i18n="dlOpen">Download the APK</button>
       <p class="hint reveal" style="margin-top:14px" data-i18n="dlHint">Android may warn about installing from outside a store; that is normal for a direct download.</p>
+      <div class="grid reveal" style="margin-top:26px">
+        <div class="card">
+          <span class="tag" data-i18n="verTag">LATEST · v1.0.2</span>
+          <h3 data-i18n="verTitle">What's new in 1.0.2</h3>
+          <p data-i18n="verBody">Simple mode with a single auto-picking dial, the flag of the exit country filling the dial, live speed and data used, lower and calmer waves, and a smoother switch between Simple and Professional.</p>
+        </div>
+        <div class="card">
+          <span class="tag" data-i18n="updTag">UPDATES</span>
+          <h3 data-i18n="updTitle">Already have SpiVPN?</h3>
+          <p data-i18n="updBody">Just open the app. Older versions check GitHub on launch and show an update prompt; download and install right there, and your settings and servers stay.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -300,6 +313,7 @@
       <button class="toggle" id="dlClose" aria-label="Close">✕</button>
     </div>
     <p class="hint" style="margin:8px 0 0" data-i18n="dlModalSub">One build for every supported phone.</p>
+    <p class="hint" style="margin:6px 0 0" data-i18n="dlVer">Version 1.0.2 · 104 MB · 64-bit ARM</p>
     <div class="dl-grid" style="margin-top:14px">
       <a class="dl-card best" href="https://github.com/studiospike/spivpn/releases/latest/download/spivpn-universal.apk">
         <span class="tag" data-i18n="dlRec">RECOMMENDED</span>
@@ -327,7 +341,11 @@ const I18N = {
     c2t:"Measured, not guessed", c2d:"A server is called connected only after a real request crossed the tunnel. Half-dead tunnels are replaced instead of reported as fine.",
     c3t:"No account, no server of ours", c3d:"There is nothing to sign up for and no middle server of ours. Public servers carry their own credentials in the profile.",
     c4t:"A calm paper look", c4d:"Warm paper, hard ink, one accent — plus a pink sakura edition where tiny petals drift while a tunnel is up.",
+    c5t:"One dial: Simple mode", c5d:"A black-glass screen with giant waves: one tap lets the most stable public server connect by itself, fills the dial with the exit country's flag, and shows live speed and data used.",
     dlTitle:"Download", dlSub:"Android, 64-bit ARM. One file covers every supported phone.",
+    verTag:"LATEST · v1.0.2", verTitle:"What's new in 1.0.2", verBody:"Simple mode with a single auto-picking dial, the flag of the exit country filling the dial, live speed and data used, lower and calmer waves, and a smoother switch between Simple and Professional.",
+    updTag:"UPDATES", updTitle:"Already have SpiVPN?", updBody:"Just open the app. Older versions check GitHub on launch and show an update prompt; download and install right there, and your settings and servers stay.",
+    dlVer:"Version 1.0.2 · 104 MB · 64-bit ARM",
     dlOpen:"Download the APK", dlModalTitle:"Download the APK", dlModalSub:"One build for every supported phone.",
     dlRec:"RECOMMENDED", dlUniversal:"Universal", dlUniversalSub:"For 64-bit ARM phones — every Android phone from the last several years.",
     dl64Note:"SpiVPN needs a 64-bit ARM phone. Its VPN engines are built for arm64 only, so on an older 32-bit phone the installer refuses to install it. Those phones are not supported.",
@@ -354,7 +372,11 @@ const I18N = {
     c2t:"سنجیده، نه حدسی", c2d:"یک سرور فقط وقتی «متصل» خوانده می‌شود که یک درخواست واقعی از تونل رد شده باشد. تونل‌های نیمه‌مرده جایگزین می‌شوند، نه اینکه سالم گزارش شوند.",
     c3t:"بدون حساب، بدون سرور ما", c3d:"چیزی برای ثبت‌نام نیست و سرور واسطی از ما در میان نیست. سرورهای عمومی مشخصاتشان را داخل خود پروفایل دارند.",
     c4t:"ظاهر آرامِ کاغذی", c4d:"کاغذ گرم، مرکب پررنگ، یک رنگ تأکیدی — و یک نسخهٔ صورتی «ساکورا» که وقتی تونل برپاست چند گلبرگ ریز از صفحه می‌گذرند.",
+    c5t:"یک دکمه: حالت ساده", c5d:"صفحه‌ای مشکی و شیشه‌ای با موج‌های بزرگ: با یک ضربه پایدارترین سرور عمومی خودش وصل می‌شود، پرچم کشور مقصد دایره را پر می‌کند و سرعت زنده و حجم مصرفی را نشان می‌دهد.",
     dlTitle:"دانلود", dlSub:"اندروید، ۶۴بیتی ARM. یک فایل برای همهٔ گوشی‌های پشتیبانی‌شده.",
+    verTag:"آخرین نسخه · v1.0.2", verTitle:"تازه‌های 1.0.2", verBody:"حالت ساده با یک دکمهٔ اتصال و انتخاب خودکار، پرچم کشور مقصد درون دایره، سرعت زنده و حجم مصرفی، موج‌های پایین‌تر و آرام‌تر، و جابه‌جایی نرم‌تر بین حالت ساده و حرفه‌ای.",
+    updTag:"به‌روزرسانی", updTitle:"قبلاً SpiVPN دارید؟", updBody:"کافی است برنامه را باز کنید. نسخه‌های قدیمی هنگام باز شدن از گیت‌هاب خبر می‌گیرند و پیام به‌روزرسانی با دانلود و نصب نشان می‌دهند؛ تنظیمات و سرورهایتان سر جایشان می‌مانند.",
+    dlVer:"نسخهٔ 1.0.2 · ۱۰۴ مگابایت · ۶۴بیتی ARM",
     dlOpen:"دانلود فایل APK", dlModalTitle:"دانلود فایل APK", dlModalSub:"یک نسخه برای همهٔ گوشی‌های پشتیبانی‌شده.",
     dlRec:"پیشنهادی", dlUniversal:"Universal", dlUniversalSub:"برای گوشی‌های ۶۴بیتی ARM — هر گوشی اندرویدی از چند سال اخیر.",
     dl64Note:"SpiVPN به گوشی ۶۴بیتی ARM نیاز دارد. موتورهای وی‌پی‌ان آن فقط برای arm64 ساخته شده‌اند، پس روی گوشی قدیمی ۳۲بیتی نصب‌کننده از نصب سر باز می‌زند. آن گوشی‌ها پشتیبانی نمی‌شوند.",

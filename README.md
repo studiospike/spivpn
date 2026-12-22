@@ -57,18 +57,32 @@ from `main` / root.
 
 To update: edit `index.html`, commit, push. GitHub rebuilds the page.
 
+## Current release
+
+- Tag: `v1.0.2` — SpiVPN 1.0.2 (`versionName 1.0.2`, `versionCode 2000201`)
+- Asset: `spivpn-universal.apk`, 104,109,950 bytes
+- SHA-256: `01eafd6dc77cdc4df2282a2d32064b77fcb797d5810e7db0733b0670ff97b4f8`
+- The page and the in-app updater both follow `/releases/latest`, so a newer
+  release with a higher `versionName` reaches old installs as an in-app update
+  prompt without touching the page's download link.
+
 ## Updating the APK
 
 The app is **64-bit ARM only** (`arm64-v8a`), and a release carries one asset,
 named exactly `spivpn-universal.apk` so every published link keeps resolving.
-Upload the built APK to a release on `studiospike/spivpn`:
+
+To ship an update, bump `versionName` / `versionCode` in `spivpn_paper/app/build.gradle`,
+publish a **non-draft, non-prerelease** release on `studiospike/spivpn` with a higher tag
+(e.g. `v1.0.2`) and mark it as the latest release; the app's `UpdateChecker` compares
+that tag with the installed `versionName` and shows the in-app update prompt on older
+installs. Upload the built APK to that release:
 
 ```powershell
 $tok = "…"   # a GitHub token with repo scope
 $rel = (Invoke-RestMethod -Headers @{Authorization="Bearer $tok"} `
-  -Uri "https://api.github.com/repos/studiospike/spivpn/releases/tags/v1.0.1")
+  -Uri "https://api.github.com/repos/studiospike/spivpn/releases/tags/v1.0.2")
 Invoke-RestMethod -Headers @{Authorization="Bearer $tok"; "Content-Type"="application/vnd.android.package-archive"} `
-  -Method Post -InFile path\to\spivpn-1.0.1-universal-release.apk `
+  -Method Post -InFile path\to\spivpn-1.0.2-universal-release.apk `
   -Uri "https://uploads.github.com/repos/studiospike/spivpn/releases/$($rel.id)/assets?name=spivpn-universal.apk"
 ```
 
